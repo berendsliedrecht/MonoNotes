@@ -2,7 +2,12 @@
 
 package com.monoapps.mononotes.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,6 +41,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.monoapps.mononotes.data.Note
+import com.mudita.mmd.components.bottom_sheet.ModalBottomSheetMMD
+import com.mudita.mmd.components.bottom_sheet.rememberModalBottomSheetMMDState
+import com.mudita.mmd.components.buttons.OutlinedButtonMMD
 import com.mudita.mmd.components.lazy.LazyColumnMMD
 import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
@@ -45,9 +53,11 @@ fun ListScreen(
     notes: List<Note>,
     onOpen: (Long) -> Unit,
     onAdd: () -> Unit,
+    onDelete: (Long) -> Unit,
 ) {
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    var pendingDelete by remember { mutableStateOf<Note?>(null) }
 
     val shown = if (!searching || query.isBlank()) notes
     else notes.filter {
@@ -117,7 +127,7 @@ fun ListScreen(
             } else {
                 LazyColumnMMD(modifier = Modifier.fillMaxSize()) {
                     items(shown, key = { it.id }) { note ->
-                        NoteRow(note, onOpen)
+                        NoteRow(note, onOpen, onLongPress = { pendingDelete = note })
                     }
                 }
             }
@@ -128,11 +138,52 @@ fun ListScreen(
             )
         }
     }
+
+    pendingDelete?.let { note ->
+        ModalBottomSheetMMD(
+            onDismissRequest = { pendingDelete = null },
+            sheetState = rememberModalBottomSheetMMDState(skipPartiallyExpanded = true),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                TextMMD(
+                    "Delete \"${note.title.ifBlank { "Untitled" }}\"?",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    OutlinedButtonMMD(onClick = {
+                        onDelete(note.id)
+                        pendingDelete = null
+                    }) {
+                        TextMMD("Delete", fontSize = 20.sp)
+                    }
+                    OutlinedButtonMMD(onClick = { pendingDelete = null }) {
+                        TextMMD("Cancel", fontSize = 20.sp)
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
+    }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun NoteRow(note: Note, onOpen: (Long) -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth().calmClickable { onOpen(note.id) }) {
+private fun NoteRow(note: Note, onOpen: (Long) -> Unit, onLongPress: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = { onOpen(note.id) },
+                onLongClick = onLongPress,
+            ),
+    ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
             TextMMD(
                 note.title.ifBlank { "Untitled" },

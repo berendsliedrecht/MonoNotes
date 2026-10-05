@@ -32,6 +32,7 @@ private fun App() {
             notes = viewModel.notes,
             onOpen = { id -> viewModel.note(id)?.let { editing = it } },
             onAdd = { editing = Note(id = viewModel.newNoteId()) },
+            onDelete = { viewModel.delete(it) },
         )
     } else {
         EditorScreen(
