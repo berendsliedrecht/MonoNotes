@@ -44,7 +44,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun persist() {
-        val snapshot = notes
-        viewModelScope.launch(Dispatchers.IO) { store.save(snapshot) }
+        // Synchronous on purpose: the file is tiny, and an async write could
+        // be cancelled if the app is closed right after saving, losing notes.
+        store.save(notes)
     }
 }
