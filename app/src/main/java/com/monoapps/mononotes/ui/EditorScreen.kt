@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -189,6 +190,14 @@ fun EditorScreen(
                             cursorBrush = SolidColor(Color.Black),
                             modifier = Modifier.weight(1f).padding(vertical = 10.dp),
                         )
+                        IconButton(onClick = { items.removeAt(index) }) {
+                            Icon(
+                                Icons.Outlined.Close,
+                                contentDescription = "Remove item",
+                                tint = Color.Black,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
                     }
                     DashedDivider()
                 }
