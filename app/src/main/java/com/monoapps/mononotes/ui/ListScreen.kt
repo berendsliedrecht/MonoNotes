@@ -154,16 +154,21 @@ fun ListScreen(
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(24.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    OutlinedButtonMMD(onClick = {
+                OutlinedButtonMMD(
+                    onClick = {
                         onDelete(note.id)
                         pendingDelete = null
-                    }) {
-                        TextMMD("Delete", fontSize = 20.sp)
-                    }
-                    OutlinedButtonMMD(onClick = { pendingDelete = null }) {
-                        TextMMD("Cancel", fontSize = 20.sp)
-                    }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    TextMMD("Delete", fontSize = 20.sp)
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                OutlinedButtonMMD(
+                    onClick = { pendingDelete = null },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    TextMMD("Cancel", fontSize = 20.sp)
                 }
                 Spacer(modifier = Modifier.height(16.dp))
             }
