@@ -12,12 +12,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.monoapps.mononotes.data.Note
 import com.monoapps.mononotes.ui.EditorScreen
 import com.monoapps.mononotes.ui.ListScreen
+import com.monoapps.mononotes.ui.systemTypography
 import com.mudita.mmd.ThemeMMD
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { ThemeMMD { App() } }
+        setContent { ThemeMMD(typography = systemTypography) { App() } }
     }
 }
 
